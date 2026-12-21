@@ -1,9 +1,5 @@
 # SSH Threat Detection Analyzer
 
-A small Python tool for analyzing Linux SSH authentication logs (`auth.log`), detecting suspicious login patterns, and optionally enriching detected public IP addresses with VirusTotal API v3.
-
-> This is a learning/portfolio project. Rule matches are indicators for analyst review, not proof of compromise. Use synthetic logs for testing. VirusTotal documents that queried indicators are added to its dataset, so do not query sensitive or confidential indicators.
-
 ## Features
 
 - Parse common OpenSSH `Failed password`, `Accepted ...`, and `Invalid user` log entries.
@@ -15,10 +11,25 @@ A small Python tool for analyzing Linux SSH authentication logs (`auth.log`), de
 - Optional VirusTotal IP reputation enrichment, with a conservative per-run lookup limit.
 - Application logging and automated tests.
 
-## Requirements
+## Como funciona
 
-- Python 3.10+
-- pip
+```mermaid
+flowchart TD
+    A["auth.log (OpenSSH)"] --> B["log_parser.py\nExtrai timestamp, IP, usuário e tipo"]
+    B -->|"failed e success\n(invalid_user é apenas contado)"| C["detector.py\nRegras de detecção"]
+
+    C --> D1["SSH Brute Force\n (HIGH)"]
+    C --> D2["Password Spraying\n (MEDIUM)"]
+    C --> D3["Successful Login After Failures\n (LOW/HIGH)"]
+
+    D1 & D2 & D3 --> E{"Flag --virustotal?"}
+    E -->|"Sim"| F["virustotal.py\nConsulta IPs públicos únicos\n(limite padrão: 4; 1ª detecção por IP)"]
+    E -->|"Não"| G["reporter.py\nMonta relatório"]
+    F --> G
+
+    G --> H1["JSON (reports/report.json)"]
+    G --> H2["CSV opcional (--csv)"]
+```
 
 ## Setup (Windows PowerShell)
 
@@ -48,7 +59,7 @@ The sample uses documentation-only IP ranges. They are intentionally non-routabl
 
 1. Copy `.env.example` to `.env`.
 2. Put your own key in `VT_API_KEY`.
-3. Run:
+3. Execute:
 
 ```bash
 python -m src.main --file samples/auth.log --year 2026 --virustotal --vt-limit 4
@@ -69,7 +80,7 @@ python -m src.main --file samples/auth.log --year 2026 --json reports/lab.json -
 
 Linux logs commonly omit the year. Pass `--year` matching the log's year; the default is the current year. For rotated logs spanning New Year, this first version needs a future enhancement to infer the year across the rotation boundary.
 
-## Run tests
+## Execute tests
 
 ```bash
 python -m pytest -q
@@ -90,7 +101,7 @@ src/       parser, detection rules, reporting, VirusTotal integration, CLI
 samples/   synthetic auth.log for repeatable tests
 reports/   generated JSON/CSV reports
 logs/      application log
- tests/    automated tests
+tests/     automated tests
 ```
 
 ## API reference

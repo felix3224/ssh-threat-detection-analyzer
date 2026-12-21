@@ -15,7 +15,7 @@
 
 ```mermaid
 flowchart TD
-    A["auth.log (OpenSSH)"] --> B["log_parser.py\nExtrai timestamp, IP, usuário e tipo"]
+    A["openssh_2k.log (OpenSSH)"] --> B["log_parser.py\nExtrai timestamp, IP, usuário e tipo"]
     B -->|"failed e success\n(invalid_user é apenas contado)"| C["detector.py\nRegras de detecção"]
 
     C --> D1["SSH Brute Force\n (HIGH)"]
@@ -47,13 +47,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Run with the included synthetic log
+## Execute
 
 ```bash
-python -m src.main --file samples/auth.log --year 2026
+python -m src.main --file samples/openssh_2k.log --year 2026
 ```
-
-The sample uses documentation-only IP ranges. They are intentionally non-routable and will be skipped by the VirusTotal module.
 
 ## Optional VirusTotal enrichment
 
@@ -62,7 +60,7 @@ The sample uses documentation-only IP ranges. They are intentionally non-routabl
 3. Execute:
 
 ```bash
-python -m src.main --file samples/auth.log --year 2026 --virustotal --vt-limit 4
+python -m src.main --file samples/openssh_2k.log --year 2026 --virustotal --vt-limit 4
 ```
 
 The integration uses `GET /api/v3/ip_addresses/{ip}` and the `x-apikey` header. The public API quota is low (the official overview currently documents up to 4 requests in a one-minute period for the public API), so the tool defaults to at most four unique IP lookups per run. It skips private, reserved, and other non-globally-routable IP addresses. It does not request rescans.
@@ -72,10 +70,10 @@ VirusTotal enrichment is optional. A missing API key does not prevent local log 
 ## Useful options
 
 ```bash
-python -m src.main --file /var/log/auth.log --year 2026
-python -m src.main --file samples/auth.log --year 2026 --brute-threshold 8 --window 3
-python -m src.main --file samples/auth.log --year 2026 --spray-users 6 --spray-attempts 12
-python -m src.main --file samples/auth.log --year 2026 --json reports/lab.json --csv reports/lab.csv
+python -m src.main --file /var/log/openssh_2k.log --year 2026
+python -m src.main --file samples/openssh_2k.log --year 2026 --brute-threshold 8 --window 3
+python -m src.main --file samples/openssh_2k.log --year 2026 --spray-users 6 --spray-attempts 12
+python -m src.main --file samples/openssh_2k.log --year 2026 --json reports/lab.json --csv reports/lab.csv
 ```
 
 Linux logs commonly omit the year. Pass `--year` matching the log's year; the default is the current year. For rotated logs spanning New Year, this first version needs a future enhancement to infer the year across the rotation boundary.

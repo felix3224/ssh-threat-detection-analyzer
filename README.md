@@ -50,8 +50,89 @@ pip install -r requirements.txt
 ## Execute
 
 ```bash
-python -m src.main --file samples/openssh_2k.log --year 2026
+python -m src.main --file logs/openssh_2k.log
 ```
+
+**Observed summary:** `524` events processed, `6` **SSH Brute Force** detections (`HIGH`), and `4` **Password Spraying** detections (`MEDIUM`).
+
+<details>
+<summary>View full terminal output</summary>
+
+```text
+========================================
+       SSH THREAT DETECTION ANALYZER
+========================================
+
+[+] Arquivo analisado: logs/openssh_2k.log
+[+] Eventos processados: 524
+
+[!] DETECÇÕES ENCONTRADAS
+
+IP: 103.99.0.122
+Tipo: SSH Brute Force
+Severidade: HIGH
+Tentativas: 30
+Intervalo: 5 minutos
+
+IP: 112.95.230.3
+Tipo: SSH Brute Force
+Severidade: HIGH
+Tentativas: 26
+Intervalo: 5 minutos
+
+IP: 183.62.140.253
+Tipo: SSH Brute Force
+Severidade: HIGH
+Tentativas: 147
+Intervalo: 5 minutos
+
+IP: 185.190.58.151
+Tipo: SSH Brute Force
+Severidade: HIGH
+Tentativas: 16
+Intervalo: 5 minutos
+
+IP: 187.141.143.180
+Tipo: SSH Brute Force
+Severidade: HIGH
+Tentativas: 57
+Intervalo: 5 minutos
+
+IP: 5.188.10.180
+Tipo: SSH Brute Force
+Severidade: HIGH
+Tentativas: 17
+Intervalo: 5 minutos
+
+IP: 103.99.0.122
+Tipo: Password Spraying
+Severidade: MEDIUM
+Tentativas: 46
+Usuários atingidos: 19
+
+IP: 183.62.140.253
+Tipo: Password Spraying
+Severidade: MEDIUM
+Tentativas: 286
+Usuários atingidos: 10
+
+IP: 187.141.143.180
+Tipo: Password Spraying
+Severidade: MEDIUM
+Tentativas: 80
+Usuários atingidos: 28
+
+IP: 5.188.10.180
+Tipo: Password Spraying
+Severidade: MEDIUM
+Tentativas: 17
+Usuários atingidos: 6
+
+[+] Relatório gerado: reports/report.json
+[+] Análise concluída.
+```
+
+</details>
 
 ## Optional VirusTotal enrichment
 
@@ -60,7 +141,7 @@ python -m src.main --file samples/openssh_2k.log --year 2026
 3. Execute:
 
 ```bash
-python -m src.main --file samples/openssh_2k.log --year 2026 --virustotal --vt-limit 4
+python -m src.main --file logs/openssh_2k.log --year 2026 --virustotal --vt-limit 4
 ```
 
 The integration uses `GET /api/v3/ip_addresses/{ip}` and the `x-apikey` header. The public API quota is low (the official overview currently documents up to 4 requests in a one-minute period for the public API), so the tool defaults to at most four unique IP lookups per run. It skips private, reserved, and other non-globally-routable IP addresses. It does not request rescans.
@@ -71,9 +152,9 @@ VirusTotal enrichment is optional. A missing API key does not prevent local log 
 
 ```bash
 python -m src.main --file /var/log/openssh_2k.log --year 2026
-python -m src.main --file samples/openssh_2k.log --year 2026 --brute-threshold 8 --window 3
-python -m src.main --file samples/openssh_2k.log --year 2026 --spray-users 6 --spray-attempts 12
-python -m src.main --file samples/openssh_2k.log --year 2026 --json reports/lab.json --csv reports/lab.csv
+python -m src.main --file logs/openssh_2k.log --year 2026 --brute-threshold 8 --window 3
+python -m src.main --file logs/openssh_2k.log --year 2026 --spray-users 6 --spray-attempts 12
+python -m src.main --file logs/openssh_2k.log --year 2026 --json reports/lab.json --csv reports/lab.csv
 ```
 
 Linux logs commonly omit the year. Pass `--year` matching the log's year; the default is the current year. For rotated logs spanning New Year, this first version needs a future enhancement to infer the year across the rotation boundary.
@@ -96,7 +177,6 @@ The parser targets common OpenSSH syslog formats, not every Linux distribution, 
 
 ```text
 src/       parser, detection rules, reporting, VirusTotal integration, CLI
-samples/   synthetic auth.log for repeatable tests
 reports/   generated JSON/CSV reports
 logs/      application log
 tests/     automated tests
